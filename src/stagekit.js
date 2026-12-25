@@ -1,0 +1,46 @@
+/* Stage kit: the five-act presentation of concept Ζ as a configurable base for its variants.
+   cfg: { letter, name, nameEn, pad (0..1 extra map width on the left, for full-bleed layouts), personas, attract } */
+(function () {
+  const P = PKM, e = P.esc, S = P.state, D = P.D, t = P.t;
+  const CH = [['Πού', 'Where'], ['Ποιοι', 'Who'], ['Πού ακριβώς', 'Where exactly'], ['Σε τι υπερέχει', 'Strengths'], ['Πώς συμμετέχετε', 'How to engage']];
+  const PKIND = { investor: 'company', company: 'research', researcher: 'research', startup: 'support', talent: 'university' };
+  const PSEC = { investor: 'ict', company: 'materials', researcher: 'bio', startup: 'ict', talent: 'ict' };
+  const PLEAD = { investor: ['Για επενδυτές', 'For investors'], company: ['Για επιχειρήσεις', 'For companies'], researcher: ['Για ερευνητές', 'For researchers'], startup: ['Για startups', 'For startups'], talent: ['Για φοιτητές και στελέχη', 'For students and professionals'] };
+  P.makeStage = function (cfg) {
+    P.setChapters(5);
+    if (cfg.attract) S.show.attract = true;
+    const pad = vb => cfg.pad ? [vb[0] - vb[2] * cfg.pad, vb[1], vb[2] * (1 + cfg.pad), vb[3]] : vb;
+    const rmap = o => { const b = P.vbFor('unit' in o ? o.unit : S.show.unit); return P.regionMap(Object.assign({}, o, { vb: pad(b), baseW: b[2] })); };
+    const text = (n, h, body) => `<div class="z-text"><p class="z-n">${String(n + 1).padStart(2, '0')} · ${t(CH[n][0], CH[n][1])}</p><h1>${h}</h1>${body}</div>`;
+    function chapter() {
+      const s = S.show, per = cfg.personas && s.persona;
+      if (s.ch === 0) return text(0, t('Βόρεια Ελλάδα, <em>στο σταυροδρόμι</em> της Νοτιοανατολικής Ευρώπης', 'Northern Greece, <em>at the crossroads</em> of South-East Europe'), `<p>${t('Η Κεντρική Μακεδονία είναι η δεύτερη πολυπληθέστερη περιφέρεια της Ελλάδας, με κέντρο τη Θεσσαλονίκη. Οι αποστάσεις στον χάρτη είναι σε ευθεία γραμμή.', 'Central Macedonia is Greece’s second most populous region, centred on Thessaloniki. Distances on the map are straight-line.')}</p><ul class="z-gates">${P.GATES.map(g => `<li>${t(g[0], g[1])}</li>`).join('')}</ul>`) + `<div class="z-stage">${P.locator({ vb: pad([300, 205, 700, 600]), f: 0.7 })}</div>`;
+      if (s.ch === 1) return text(1, t('Ολόκληρη η αλυσίδα καινοτομίας <em>σε μία περιφέρεια</em>', 'A complete innovation chain <em>in one region</em>'), `<p>${t('Από τη βασική έρευνα έως την παραγωγή. Αγγίξτε μια κατηγορία για να τη δείτε στον χάρτη.', 'From basic research to production. Tap a category to see it on the map.')}</p>${P.whoBars()}`) + `<div class="z-stage">${rmap({ unit: null, sector: null, allPoints: true, bubbles: false })}${s.sel ? P.orgCard(s.sel) : ''}</div>`;
+      if (s.ch === 2) { const u = D.units.find(x => x.id === s.unit); return text(2, t('Επτά Περιφερειακές Ενότητες, <em>ένα μητροπολιτικό κέντρο</em>', 'Seven Regional Units, <em>one metropolitan core</em>'), `<div class="z-units">${D.units.map(x => `<button type="button" class="${s.unit === x.id ? 'on' : ''}" data-act="s-unit" data-v="${x.id}">${P.uname(x.id)}<small>${P.num(x.pop)} ${t('κάτοικοι', 'residents')}</small></button>`).join('')}</div>${u ? `<p>${e(P.ublurb(u.id))}</p>` : `<p>${t('Αγγίξτε μια Ενότητα στον χάρτη ή στη λίστα.', 'Tap a Unit on the map or in the list.')}</p>`}`) + `<div class="z-stage">${rmap({ sector: null, kind: null })}${s.sel ? P.orgCard(s.sel) : ''}</div>`; }
+      if (s.ch === 3) { const sec = s.sector; return text(3, t('Παραγωγικές ανάγκες <em>που συναντούν την έρευνα</em>', 'Industry needs <em>that meet research</em>'), `<div class="z-chips">${D.sectors.map(x => `<button type="button" class="${sec === x.id ? 'on' : ''}" data-act="s-sector" data-v="${x.id}">${P.sname(x.id)}</button>`).join('')}</div>${sec ? `<dl class="z-kv"><dt>${t('Ανάγκη', 'Need')}</dt><dd>${P.sneed(sec)}</dd><dt>${t('Τεχνολογία', 'Technology')}</dt><dd>${P.stech(sec)}</dd></dl>${P.memberList(null, 40)}` : `<p>${t('Διαλέξτε τομέα. Στον χάρτη φωτίζονται οι Ενότητες με έμφαση σε αυτόν.', 'Pick a sector. The map highlights the Units that focus on it.')}</p>`}`) + `<div class="z-stage">${rmap({ unit: null, kind: null, allPoints: true, bubbles: false })}${s.sel ? P.orgCard(s.sel) : ''}</div>`; }
+      const mine = per ? P.PATHS.filter(p => p.who.includes(per)) : P.PATHS, rest = per ? P.PATHS.filter(p => !p.who.includes(per)) : [];
+      const cards = `<ul class="paths">${[...mine, ...rest].map((p, i) => `<li class="${i >= mine.length ? 'dim' : ''}"><a href="#${p.route}"><i>${String(i + 1).padStart(2, '0')}</i><b>${t(p.n[0], p.n[1])}</b><span>${t(p.d[0], p.d[1])}</span>${P.icon('arrow')}</a></li>`).join('')}</ul>`;
+      return text(4, per ? `${t(PLEAD[per][0], PLEAD[per][1])}: <em>${mine.length} ${t('τρόποι να συμμετέχετε', 'ways to plug in')}</em>` : t('Έξι τρόποι <em>να συμμετέχετε</em>', 'Six ways <em>to plug in</em>'), `<p>${t('Διαλέξτε τι θέλετε να κάνετε. Κάθε διαδρομή οδηγεί σε φορείς, προγράμματα και πρόσωπα.', 'Choose what you want to do. Each route leads to organisations, programmes and people.')}</p>${P.contact()}<div>${P.portalLink('btn--primary')}</div>`) + `<div class="z-stage"><div class="z-how">${cards}</div></div>`;
+    }
+    const attract = () => { const f = P.en() ? window.PKM_EN.facts.map(x => [x[0], x[1]]) : D.facts.map(x => [x.v, x.l]); return `<main id="main" class="z-attract"><div class="z-attract__map">${P.locator({ hubs: false, vb: [120, 330, 960, 540], f: 0.9, slice: true })}</div>${P.langToggle()}<div class="z-attract__t"><p class="z-n">${t('Κεντρική Μακεδονία · Ελλάδα', 'Central Macedonia · Greece')}</p><h1>${t('Το οικοσύστημα καινοτομίας <em>της Βόρειας Ελλάδας</em>', 'The innovation ecosystem <em>of northern Greece</em>')}</h1><p>${t('Πείτε μας ποιος είστε και θα σας δείξουμε τι σας αφορά, ή δείτε την περιήγηση των 45 δευτερολέπτων.', 'Tell us who you are and we will show you what matters to you, or watch the 45-second tour.')}</p><div class="z-personas" role="group" aria-label="${t('Ποιος είστε', 'Who you are')}">${P.PERSONAS.map(p => `<button type="button" data-act="z-persona" data-v="${p[0]}">${t(p[1], p[2])}</button>`).join('')}</div><button type="button" class="z-watch" data-act="z-watch">${t('Δείτε την περιήγηση', 'Watch the tour')}${P.icon('arrow')}</button><div class="z-attract__f">${f.slice(0, 3).map(x => `<div><b>${x[0]}</b><span>${e(x[1])}</span></div>`).join('')}</div></div></main>`; };
+    let idle;
+    const armIdle = () => { clearTimeout(idle); if (cfg.attract) idle = setTimeout(() => { if ((!S.route || S.route === 'arxiki') && !S.show.attract && !S.show.auto) { S.show.attract = true; P.rerender(); } }, 90000); };
+    if (cfg.attract) document.addEventListener('pointerdown', armIdle, true);
+    const defaults = () => { const s = S.show, per = cfg.personas && s.persona; s.unit = s.ch === 2 ? 'thessaloniki' : null; s.sector = s.ch === 3 ? (per ? PSEC[per] : 'agro') : null; s.kind = s.ch === 1 && per ? PKIND[per] : null; };
+    PKM.skin = {
+      letter: cfg.letter, name: cfg.name, nameEn: cfg.nameEn, chapters: true,
+      act: (a, d) => {
+        const s = S.show;
+        if (a === 'z-persona') { s.persona = d.v; s.attract = false; s.ch = 0; s.sel = null; defaults(); armIdle(); return true; }
+        if (a === 'z-watch') { s.attract = false; s.ch = 0; s.sel = null; if (!s.auto) P.showAct('s-auto', {}); defaults(); return true; }
+        if (a === 'z-home') { s.attract = true; if (s.auto) P.showAct('s-auto', {}); return true; }
+        const r = P.showAct(a, d); if (r && (a === 's-ch' || a === 's-next' || a === 's-prev')) defaults(); return r;
+      },
+      after: () => P.tween(),
+      shell: (v, cur) => v.home ? v.html : P.innerShell(v, cur),
+      home: () => cfg.attract && S.show.attract ? `<div class="z-app z-app--attract">${attract()}</div>` : `<div class="z-app ch-${S.show.ch}"><header class="z-head"><a class="z-brand" href="#arxiki"${cfg.attract ? ' data-act="z-home"' : ''}>${t('Κεντρική Μακεδονία', 'Central Macedonia')}<small>${t('Οικοσύστημα καινοτομίας', 'Innovation ecosystem')}</small></a>${cfg.personas ? `<button type="button" class="z-me" data-act="z-home">${t('Είμαι', 'I am')}: ${t(...P.PERSONAS.find(p => p[0] === S.show.persona).slice(1))} · ${t('αλλαγή', 'change')}</button>` : ''}${P.portalLink('btn--ghost')}${P.fsButton()}${P.langToggle()}</header>
+      <main id="main" class="z-body">${chapter()}</main>
+      <div><div class="z-prog${S.show.auto ? ' run' : ''}"><i></i></div><footer class="z-foot"><div class="z-rail" role="tablist" aria-label="${t('Ενότητες παρουσίασης', 'Presentation sections')}">${CH.map((c, i) => `<button type="button" role="tab" aria-selected="${S.show.ch === i}" class="${S.show.ch === i ? 'on' : ''}" data-act="s-ch" data-v="${i}"><i>${String(i + 1).padStart(2, '0')}</i><span>${t(c[0], c[1])}</span></button>`).join('')}</div><div class="z-ctl"><button type="button" data-act="s-prev" aria-label="${t('Προηγούμενο', 'Previous')}">${P.icon('back')}</button><button type="button" data-act="s-next" aria-label="${t('Επόμενο', 'Next')}">${P.icon('arrow')}</button><button type="button" class="wide${S.show.auto ? ' on' : ''}" data-act="s-auto" aria-pressed="${S.show.auto}">${S.show.auto ? t('Παύση', 'Pause') : t('Αυτόματη προβολή', 'Auto-play')}</button></div></footer></div></div>`,
+    };
+  };
+})();

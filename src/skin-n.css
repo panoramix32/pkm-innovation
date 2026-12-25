@@ -1,0 +1,12 @@
+/* Πρόταση Ν «Σκηνή με υποδοχή»: the Stage as approved, plus a welcome screen that asks who the visitor is, acts tailored to the answer, and a return to the welcome screen when the kiosk is left alone. */
+:root{color-scheme:dark;
+  --bg:#081c25;--surface:#10303d;--surface-2:#153b4a;--ink:#f4f0e6;--muted:#a8bcc3;--line:#23495a;--line-strong:#3a6577;
+  --accent:#ffb347;--accent-ink:#1c1300;--accent-soft:rgba(255,179,71,.14);--kicker:#ffb347;--link:#ffd08a;--focus:#ffd08a;--field:#081c25;--tile-num:#fff;
+  --ok:#62d6a0;--ok-soft:rgba(98,214,160,.14);--warn:#ffb347;--warn-soft:rgba(255,179,71,.16);--crit:#ff8a7a;--crit-soft:rgba(255,138,122,.15);--info:#8cc4ff;--info-soft:rgba(140,196,255,.15);
+  --fd:"Sofia Sans Condensed","Arial Narrow","Segoe UI",sans-serif;--fb:"Sofia Sans","Segoe UI",system-ui,sans-serif;--fm:"Sofia Sans","Segoe UI",system-ui,sans-serif;
+  --r:6px;--shadow:0 0 0 1px var(--accent);--shadow-lg:0 20px 60px rgba(0,0,0,.55);--maxw:1240px;
+  --map-sea:#081c25;--map-land:#143c4b;--map-line:#3f7285;--map-hover:#1b4d60;--map-on:#1f5f74;--map-hot:#2c6e5f;--map-ink:#f4f0e6;--map-halo:#081c25;
+  --eu-land:#10303d;--eu-line:#2a5566;--eu-gr:#22505f;--eu-halo:#081c25;
+  --k-innovation:#ff9d6e;--k-research:#74b3ff;--k-university:#b9a0ff;--k-support:#62d6a0;--k-company:#ff86b3;--k-infra:#b7c0cc;--k-startup:#ffd24d;
+  --foot-bg:#06151c;--ribbon-bg:#03090c}
+/*@after*/
