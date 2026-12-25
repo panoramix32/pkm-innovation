@@ -83,6 +83,19 @@ ss -ltnp | grep 8091              # είναι πιασμένη η θύρα;
 
 Αν η θύρα είναι πιασμένη, ορίστε άλλη με `HOST_PORT=18091` στο `.env`.
 
+### Σε VPS όπου το proxy του Coolify (Traefik) έχει τις θύρες 80/443
+
+Όταν δεν υπάρχει nginx στον host, το `deploy.sh` δεν χρησιμοποιείται. Το `docker-compose.traefik.yml` συνδέει το container στο δίκτυο `coolify` και του βάζει ετικέτες, ώστε το Traefik να το δρομολογεί και να βγάζει μόνο του το πιστοποιητικό. Η εγγραφή DNS πρέπει να υπάρχει πριν ξεκινήσει.
+
+```bash
+git clone https://github.com/panoramix32/pkm-innovation /opt/pkm-innovation
+cd /opt/pkm-innovation
+docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d
+curl http://127.0.0.1:8091/healthz     # απαντά "ok"
+```
+
+Άλλο όνομα: `DOMAIN=...` στο `.env`. Δεν αλλάζει τίποτα στο `/data/coolify`.
+
 ### Σε Coolify
 
 Νέο resource τύπου Docker Compose από αυτό το repository, με domain στην υπηρεσία `web` (θύρα 80). Το Coolify αναλαμβάνει το HTTPS· το `deploy.sh` δεν χρειάζεται.

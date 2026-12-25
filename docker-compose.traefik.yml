@@ -1,0 +1,32 @@
+# Override for a server where Coolify's Traefik proxy owns ports 80/443 (no nginx on the host).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d
+#
+# It joins the `web` container to Coolify's `coolify` network and labels it, so the proxy routes
+# https://DOMAIN to it and gets the Let's Encrypt certificate itself. Nothing in /data/coolify is edited and
+# deploy.sh is not used. The DNS record for DOMAIN must point to the server BEFORE this is started, or the
+# certificate request fails.
+#   DOMAIN   host name to serve (default pkm.pretesting-infoteam.cloud); set it in .env to change it
+services:
+  web:
+    networks:
+      - default
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.services.pkm-innovation.loadbalancer.server.port=80'
+      - 'traefik.http.middlewares.pkm-innovation-https.redirectscheme.scheme=https'
+      - 'traefik.http.routers.pkm-innovation-http.rule=Host(`${DOMAIN:-pkm.pretesting-infoteam.cloud}`)'
+      - 'traefik.http.routers.pkm-innovation-http.entrypoints=http'
+      - 'traefik.http.routers.pkm-innovation-http.middlewares=pkm-innovation-https'
+      - 'traefik.http.routers.pkm-innovation-http.service=pkm-innovation'
+      - 'traefik.http.routers.pkm-innovation.rule=Host(`${DOMAIN:-pkm.pretesting-infoteam.cloud}`)'
+      - 'traefik.http.routers.pkm-innovation.entrypoints=https'
+      - 'traefik.http.routers.pkm-innovation.tls=true'
+      - 'traefik.http.routers.pkm-innovation.tls.certresolver=letsencrypt'
+      - 'traefik.http.routers.pkm-innovation.service=pkm-innovation'
+
+networks:
+  coolify:
+    external: true
