@@ -21,7 +21,8 @@
 | `site/index.html` | Η έτοιμη σελίδα, όπως ανεβαίνει στον server |
 | `src/` | Πηγαίος κώδικας: δεδομένα, λογική, χάρτες, στυλ |
 | `build.py` | Συναρμολογεί το `site/index.html` από το `src/` |
-| `deploy.sh` | Στήνει nginx και HTTPS σε VPS |
+| `docker-compose.yml`, `Dockerfile`, `docker/` | Το container που σερβίρει τη σελίδα |
+| `deploy.sh`, `deploy/nginx/` | Ανέβασμα σε VPS με nginx στον host και HTTPS |
 
 Τα βασικά αρχεία του `src/`:
 
@@ -41,22 +42,40 @@ open site/index.html      # ή διπλό κλικ στο αρχείο
 
 Δεν χρειάζεται εγκατάσταση. Οι γραμματοσειρές φορτώνουν από το Google Fonts.
 
-## Ανέβασμα σε VPS
+## Ανέβασμα με Docker
 
-1. Στο DNS του domain, εγγραφή τύπου A για το subdomain προς την IP του server.
+Το repository έχει `docker-compose.yml` στη ρίζα. Η υπηρεσία `web` είναι ένα nginx που σερβίρει το `site/` και ακούει στο `127.0.0.1:8091`.
+
+```bash
+docker compose up -d --build
+curl http://127.0.0.1:8091/healthz     # απαντά "ok"
+```
+
+Ρυθμίσεις από μεταβλητές περιβάλλοντος ή από αρχείο `.env` (δείτε το `.env.example`):
+
+| Μεταβλητή | Προεπιλογή | Τι κάνει |
+|---|---|---|
+| `HOST_PORT` | `8091` | Θύρα στον server |
+| `BIND` | `127.0.0.1` | Διεύθυνση δημοσίευσης· `0.0.0.0` μόνο αν δεν υπάρχει proxy μπροστά |
+| `SITE_USER`, `SITE_PASS` | κενά | Αν οριστούν και τα δύο, η σελίδα ζητά κωδικό |
+
+### Σε VPS με nginx στον host (όπως το taxnews)
+
+1. Στο DNS, εγγραφή τύπου A για το `pkm` προς την IP του server.
 2. Στον server:
 
 ```bash
 git clone https://github.com/panoramix32/pkm-innovation /opt/pkm-innovation
 cd /opt/pkm-innovation
+cp .env.example .env        # προαιρετικά: κωδικός, άλλη θύρα
 sudo bash deploy.sh
-# με κωδικό πρόσβασης:
-sudo SITE_USER=pkm SITE_PASS='ο-κωδικός-σας' bash deploy.sh
-# για άλλο subdomain:
-sudo DOMAIN=allo.domain.gr bash deploy.sh
 ```
 
-Προεπιλεγμένο subdomain: `pkm.pretesting-infoteam.cloud`. Το script σταματά χωρίς αλλαγές αν το subdomain δεν δείχνει στον server ή αν η θύρα 80 ανήκει σε άλλον proxy. Για ενημέρωση: `git pull && sudo bash deploy.sh`.
+Το `deploy.sh` σηκώνει το container, εγκαθιστά το `deploy/nginx/pkm.conf` ως site του nginx και βγάζει πιστοποιητικό με certbot για το `pkm.pretesting-infoteam.cloud` (αλλάζει με `DOMAIN=...`). Σταματά χωρίς αλλαγές αν το subdomain δεν δείχνει στον server ή αν η θύρα είναι πιασμένη. Για ενημέρωση: `git pull && sudo bash deploy.sh`.
+
+### Σε Coolify
+
+Νέο resource τύπου Docker Compose από αυτό το repository, με domain στην υπηρεσία `web` (θύρα 80). Το Coolify αναλαμβάνει το HTTPS· το `deploy.sh` δεν χρειάζεται.
 
 ## Δεδομένα και πηγές
 
