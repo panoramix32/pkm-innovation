@@ -1,9 +1,10 @@
 # Πύλη Καινοτομίας ΠΚΜ: βιτρίνα οικοσυστήματος (static site in nginx).
 #
-#   docker compose up -d --build
+#   docker compose up -d
 #
-# The container listens on 127.0.0.1:8091 by default, for a reverse proxy on the host (nginx + certbot, as on the
-# taxnews VPS). Settings come from the environment or a .env file next to this one (see .env.example):
+# No build step: the stock nginx image serves ./site straight from this checkout, so the only thing Docker has to
+# fetch is nginx itself. The container listens on 127.0.0.1:8091 by default, for a reverse proxy on the host
+# (nginx + certbot, as on the taxnews VPS). Settings come from the environment or a .env file (see .env.example):
 #   HOST_PORT   host port to publish (default 8091)
 #   BIND        address to publish on (default 127.0.0.1; use 0.0.0.0 only if no proxy sits in front)
 #   SITE_USER / SITE_PASS   set both to protect the site with a password
@@ -11,15 +12,14 @@
 # In Coolify: choose "Docker Compose", point it at this file, and give the service `web` (port 80) the domain.
 services:
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: pkm-innovation-web:latest
+    image: nginx:1.27-alpine
     restart: unless-stopped
     environment:
       SITE_USER: ${SITE_USER:-}
       SITE_PASS: ${SITE_PASS:-}
     ports:
       - "${BIND:-127.0.0.1}:${HOST_PORT:-8091}:80"
-    security_opt:
-      - no-new-privileges:true
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/40-basic-auth.sh:/docker-entrypoint.d/40-basic-auth.sh:ro

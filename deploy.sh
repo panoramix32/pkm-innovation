@@ -35,7 +35,7 @@ fi
 
 # 3. Container
 export HOST_PORT
-docker compose up -d --build
+docker compose up -d --force-recreate
 for i in $(seq 1 20); do curl -fsS "http://127.0.0.1:${HOST_PORT}/healthz" >/dev/null 2>&1 && break; sleep 1; done
 curl -fsS "http://127.0.0.1:${HOST_PORT}/healthz" >/dev/null || { echo "STOP: the container does not answer on 127.0.0.1:${HOST_PORT}."; docker compose logs --tail 30 web; exit 1; }
 echo "Container is up on 127.0.0.1:${HOST_PORT}"

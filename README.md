@@ -44,10 +44,10 @@ open site/index.html      # ή διπλό κλικ στο αρχείο
 
 ## Ανέβασμα με Docker
 
-Το repository έχει `docker-compose.yml` στη ρίζα. Η υπηρεσία `web` είναι ένα nginx που σερβίρει το `site/` και ακούει στο `127.0.0.1:8091`.
+Το repository έχει `docker-compose.yml` στη ρίζα. Η υπηρεσία `web` είναι η έτοιμη εικόνα `nginx:1.27-alpine` που σερβίρει τον φάκελο `site/` απευθείας από το checkout και ακούει στο `127.0.0.1:8091`. Δεν υπάρχει στάδιο build.
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 curl http://127.0.0.1:8091/healthz     # απαντά "ok"
 ```
 
@@ -71,7 +71,17 @@ cp .env.example .env        # προαιρετικά: κωδικός, άλλη �
 sudo bash deploy.sh
 ```
 
-Το `deploy.sh` σηκώνει το container, εγκαθιστά το `deploy/nginx/pkm.conf` ως site του nginx και βγάζει πιστοποιητικό με certbot για το `pkm.pretesting-infoteam.cloud` (αλλάζει με `DOMAIN=...`). Σταματά χωρίς αλλαγές αν το subdomain δεν δείχνει στον server ή αν η θύρα είναι πιασμένη. Για ενημέρωση: `git pull && sudo bash deploy.sh`.
+Το `deploy.sh` σηκώνει το container, εγκαθιστά το `deploy/nginx/pkm.conf` ως site του nginx και βγάζει πιστοποιητικό με certbot για το `pkm.pretesting-infoteam.cloud` (αλλάζει με `DOMAIN=...`). Σταματά χωρίς αλλαγές αν το subdomain δεν δείχνει στον server ή αν η θύρα είναι πιασμένη. Για ενημέρωση περιεχομένου αρκεί `git pull` (η σελίδα σερβίρεται από το checkout). Μετά από αλλαγή ρυθμίσεων: `sudo bash deploy.sh`.
+
+### Αν δεν ξεκινά
+
+```bash
+docker compose ps -a              # κατάσταση του container
+docker compose logs --tail 50     # τι έγραψε το nginx
+ss -ltnp | grep 8091              # είναι πιασμένη η θύρα;
+```
+
+Αν η θύρα είναι πιασμένη, ορίστε άλλη με `HOST_PORT=18091` στο `.env`.
 
 ### Σε Coolify
 
